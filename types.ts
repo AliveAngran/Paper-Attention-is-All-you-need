@@ -11,6 +11,14 @@ export interface ContentSection {
   teacherNote?: string; // The "Why" for students
 }
 
+export interface ArchitecturePart {
+  title: string;
+  subtitle: string;
+  description: string;
+  analogy: string;
+  technical: string;
+}
+
 export interface Translation {
   nav: {
     home: string;
@@ -35,6 +43,18 @@ export interface Translation {
     position: ContentSection;
     training: ContentSection;
     results: ContentSection;
+  };
+  architectureViz: {
+    encoder: ArchitecturePart;
+    decoder: ArchitecturePart;
+    inputs: ArchitecturePart;
+    embeddings: ArchitecturePart;
+    mha: ArchitecturePart;
+    maskedMha: ArchitecturePart;
+    crossAttn: ArchitecturePart;
+    ffn: ArchitecturePart;
+    addNorm: ArchitecturePart;
+    linear: ArchitecturePart;
   };
   interactive: {
     rnnLabel: string;

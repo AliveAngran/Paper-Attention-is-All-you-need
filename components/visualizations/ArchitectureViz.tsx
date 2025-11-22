@@ -1,79 +1,174 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDown, Plus } from 'lucide-react';
+import { ArrowDown, ArrowRight, Database, Eye, EyeOff, Zap, Layers, Network } from 'lucide-react';
+import { CONTENT } from '../../constants';
+import { Language } from '../../types';
 
 interface Props {
-    language: 'EN' | 'CN';
+    language: Language;
 }
 
 const ArchitectureViz: React.FC<Props> = ({ language }) => {
-    const [activeBlock, setActiveBlock] = useState<string | null>(null);
+    const text = CONTENT[language].architectureViz;
+    const [activeId, setActiveId] = useState<string | null>(null);
 
-    const blocks = [
-        { id: 'input', label: language === 'EN' ? 'Input Embedding' : '输入嵌入', desc: language === 'EN' ? 'Converts words to vectors.' : '将单词转换为向量。', color: 'bg-slate-700' },
-        { id: 'pe', label: language === 'EN' ? 'Positional Encoding' : '位置编码', desc: language === 'EN' ? 'Adds order information.' : '添加顺序信息。', color: 'bg-slate-600' },
-        { id: 'mha', label: language === 'EN' ? 'Multi-Head Attention' : '多头注意力', desc: language === 'EN' ? 'Looks at different parts of the sentence simultaneously.' : '同时关注句子的不同部分。', color: 'bg-brand-600' },
-        { id: 'norm1', label: 'Add & Norm', desc: 'Residual connection + Normalization.', color: 'bg-yellow-600' },
-        { id: 'ffn', label: language === 'EN' ? 'Feed Forward' : '前馈网络', desc: language === 'EN' ? 'Processes information individually per position.' : '逐位置处理信息。', color: 'bg-blue-600' },
-        { id: 'norm2', label: 'Add & Norm', desc: 'Residual connection + Normalization.', color: 'bg-yellow-600' },
-        { id: 'output', label: language === 'EN' ? 'Output Probabilities' : '输出概率', desc: language === 'EN' ? 'Next word prediction.' : '预测下一个词。', color: 'bg-slate-700' },
-    ];
+    // Components for the diagram
+    const Block = ({ id, label, icon: Icon, color, height = 'h-12' }: any) => (
+        <motion.div
+            onClick={() => setActiveId(id)}
+            className={`
+                ${height} w-full rounded-lg border flex items-center justify-center gap-2 cursor-pointer relative z-10
+                transition-all shadow-lg
+                ${activeId === id ? 'ring-2 ring-white border-transparent scale-105' : 'border-white/10 opacity-90 hover:opacity-100'}
+                ${color}
+            `}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+        >
+            {Icon && <Icon size={16} className="text-white/70" />}
+            <span className="font-bold text-xs md:text-sm text-white text-center leading-tight px-2">{label}</span>
+        </motion.div>
+    );
+
+    const Arrow = () => <div className="h-4 w-[2px] bg-slate-600 mx-auto my-1"></div>;
+    
+    const ConnectionLine = () => (
+        <div className="absolute top-1/2 left-full w-8 md:w-16 h-[2px] bg-gradient-to-r from-brand-500 to-blue-500">
+             <div className="absolute right-0 -top-1 w-2 h-2 border-t-2 border-r-2 border-blue-500 rotate-45"></div>
+             <motion.div 
+                className="absolute top-[-4px] left-0 w-2 h-2 bg-white rounded-full shadow-[0_0_10px_white]"
+                animate={{ x: [0, 60], opacity: [0, 1, 0] }}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+             />
+             <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[10px] text-slate-400 font-mono bg-slate-900 px-1">K,V</span>
+        </div>
+    );
 
     return (
-        <div className="flex flex-col md:flex-row gap-8 items-start">
-            {/* Diagram Column */}
-            <div className="w-full md:w-1/2 flex flex-col items-center bg-slate-900/50 p-6 rounded-xl border border-slate-700/50">
-                <h3 className="text-slate-400 mb-4 text-sm uppercase tracking-widest">{language === 'EN' ? 'Encoder Block (Simplified)' : '编码器块（简化）'}</h3>
+        <div className="flex flex-col lg:flex-row gap-8">
+            {/* DIAGRAM AREA */}
+            <div className="w-full lg:w-7/12 bg-slate-900/50 p-4 md:p-8 rounded-xl border border-slate-700/50 relative select-none">
                 
-                {blocks.map((block, idx) => (
-                    <React.Fragment key={block.id}>
-                        <motion.div
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            onClick={() => setActiveBlock(block.id)}
-                            className={`
-                                w-64 p-3 rounded-lg text-center cursor-pointer shadow-lg transition-all border
-                                ${block.color} text-white font-semibold text-sm relative z-10
-                                ${activeBlock === block.id ? 'ring-2 ring-white border-transparent' : 'border-white/10 opacity-90 hover:opacity-100'}
-                            `}
-                        >
-                            {block.label}
-                        </motion.div>
-                        {idx < blocks.length - 1 && (
-                            <div className="h-6 flex items-center justify-center text-slate-500">
-                                {block.label.includes('Add') ? <Plus size={14} /> : <ArrowDown size={16} />}
+                <div className="flex justify-between gap-4 md:gap-12 relative">
+                    
+                    {/* ENCODER STACK */}
+                    <div className="flex-1 flex flex-col">
+                        <div className="text-center mb-4 text-slate-400 font-mono text-xs uppercase tracking-widest">{text.encoder.title}</div>
+                        
+                        <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700 relative group">
+                            {/* Stack Count Indicator */}
+                            <div className="absolute -left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 -rotate-90 font-mono">Nx6 Layers</div>
+                            
+                            <Block id="addNorm" label={text.addNorm.title} color="bg-yellow-600" height="h-8" />
+                            <Arrow />
+                            <Block id="ffn" label={text.ffn.title} icon={Network} color="bg-blue-600" />
+                            <Arrow />
+                            <Block id="addNorm" label={text.addNorm.title} color="bg-yellow-600" height="h-8" />
+                            <Arrow />
+                            <Block id="mha" label={text.mha.title} icon={Eye} color="bg-brand-600" />
+                            
+                            {/* K, V Output connection point */}
+                            <div className="absolute top-[85%] right-0 translate-x-1/2 translate-y-[-50%] z-0 w-4 h-4 bg-brand-500 rounded-full blur-sm opacity-50"></div>
+                        </div>
+
+                        <Arrow />
+                        <Block id="embeddings" label={text.embeddings.title + " + PE"} color="bg-slate-600" />
+                        <Arrow />
+                        <div className="text-center p-2 bg-slate-800 rounded-lg border border-slate-700 text-xs text-slate-400 font-mono mt-1">
+                           {text.inputs.title}
+                        </div>
+                    </div>
+
+                    {/* CROSS CONNECTION */}
+                    <div className="absolute top-[35%] left-[45%] md:left-[48%] w-[10%] h-[2px] z-0 hidden md:block">
+                         {/* Conceptual connection visualized below */}
+                    </div>
+
+                    {/* DECODER STACK */}
+                    <div className="flex-1 flex flex-col mt-8 md:mt-0">
+                         <div className="text-center mb-4 text-slate-400 font-mono text-xs uppercase tracking-widest">{text.decoder.title}</div>
+                         
+                         <Block id="linear" label={text.linear.title} color="bg-purple-600" height="h-10" />
+                         <Arrow />
+                         
+                         <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700 relative">
+                            <div className="absolute -right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 rotate-90 font-mono">Nx6 Layers</div>
+
+                            <Block id="addNorm" label={text.addNorm.title} color="bg-yellow-600" height="h-8" />
+                            <Arrow />
+                            <Block id="ffn" label={text.ffn.title} icon={Network} color="bg-blue-600" />
+                            <Arrow />
+                            <Block id="addNorm" label={text.addNorm.title} color="bg-yellow-600" height="h-8" />
+                            <Arrow />
+                            <div className="relative">
+                                <Block id="crossAttn" label={text.crossAttn.title} icon={Database} color="bg-brand-500" />
+                                {/* Connection from Encoder */}
+                                <div className="hidden md:block absolute top-1/2 right-full w-8 md:w-12 h-[2px] bg-slate-500">
+                                     <motion.div 
+                                        className="absolute top-[-3px] left-0 w-2 h-2 bg-brand-300 rounded-full"
+                                        animate={{ x: [0, 40], opacity: [0, 1, 0] }}
+                                        transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+                                     />
+                                </div>
                             </div>
-                        )}
-                    </React.Fragment>
-                ))}
+                            <Arrow />
+                            <Block id="addNorm" label={text.addNorm.title} color="bg-yellow-600" height="h-8" />
+                            <Arrow />
+                            <Block id="maskedMha" label={text.maskedMha.title} icon={EyeOff} color="bg-brand-700" />
+                         </div>
+
+                         <Arrow />
+                         <Block id="embeddings" label={text.embeddings.title + " + PE"} color="bg-slate-600" />
+                         <Arrow />
+                         <div className="text-center p-2 bg-slate-800 rounded-lg border border-slate-700 text-xs text-slate-400 font-mono mt-1">
+                            Outputs (Shifted)
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            {/* Info Column */}
-            <div className="w-full md:w-1/2 h-[400px] sticky top-20">
+            {/* EXPLANATION PANEL */}
+            <div className="w-full lg:w-5/12 min-h-[400px]">
                 <AnimatePresence mode="wait">
-                    {activeBlock ? (
+                    {activeId ? (
                         <motion.div
-                            key={activeBlock}
+                            key={activeId}
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
-                            className="glass p-8 rounded-xl border-l-4 border-brand-500 h-full flex flex-col justify-center"
+                            className="bg-slate-800/80 border border-slate-600 p-6 rounded-xl h-full shadow-2xl"
                         >
-                            <h4 className="text-2xl font-bold text-white mb-4">
-                                {blocks.find(b => b.id === activeBlock)?.label}
-                            </h4>
-                            <p className="text-lg text-slate-300 leading-relaxed">
-                                {blocks.find(b => b.id === activeBlock)?.desc}
-                            </p>
-                            {activeBlock === 'mha' && (
-                                <div className="mt-6 p-4 bg-brand-900/30 rounded-lg text-sm text-brand-200">
-                                    💡 This is where the "magic" happens. The model creates {language === 'EN' ? '8 different representations' : '8种不同的表示'} of the input.
+                            {/* @ts-ignore - dynamic indexing */}
+                            <h3 className="text-2xl font-bold text-white mb-1">{text[activeId].title}</h3>
+                            {/* @ts-ignore */}
+                            <h4 className="text-brand-400 font-serif italic mb-6">{text[activeId].subtitle}</h4>
+                            
+                            <div className="space-y-6">
+                                <div>
+                                    <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Function</h5>
+                                    {/* @ts-ignore */}
+                                    <p className="text-slate-300 leading-relaxed">{text[activeId].description}</p>
                                 </div>
-                            )}
+                                
+                                <div className="bg-brand-900/20 border-l-4 border-brand-500 p-4 rounded-r-lg">
+                                    <h5 className="text-xs font-bold text-brand-400 uppercase tracking-wider mb-1">Analogy</h5>
+                                    {/* @ts-ignore */}
+                                    <p className="text-brand-100 text-sm italic">"{text[activeId].analogy}"</p>
+                                </div>
+
+                                <div>
+                                    <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Technical Detail</h5>
+                                    {/* @ts-ignore */}
+                                    <p className="text-slate-400 text-sm font-mono bg-slate-900 p-3 rounded border border-slate-700/50">{text[activeId].technical}</p>
+                                </div>
+                            </div>
+
                         </motion.div>
                     ) : (
-                        <div className="h-full flex items-center justify-center text-slate-500 text-center p-8 border-2 border-dashed border-slate-700 rounded-xl">
-                            {language === 'EN' ? 'Click a block to understand its function.' : '点击一个模块以了解其功能。'}
+                        <div className="h-full flex flex-col items-center justify-center text-slate-500 text-center p-8 border-2 border-dashed border-slate-700 rounded-xl bg-slate-900/20">
+                            <Layers size={48} className="mb-4 opacity-50" />
+                            <p className="text-lg font-medium text-slate-400">Select a component to investigate</p>
+                            <p className="text-sm opacity-60 mt-2">Click on any block in the diagram to reveal its function, analogy, and technical details.</p>
                         </div>
                     )}
                 </AnimatePresence>
