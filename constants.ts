@@ -4,13 +4,15 @@ export const CONTENT: Record<Language, Translation> = {
   [Language.EN]: {
     nav: {
       home: "Start",
-      problem: "1. The Bottleneck",
+      problem: "1. Bottleneck",
       architecture: "2. Architecture",
       attention: "3. Self-Attention",
-      qkv: "4. Q / K / V",
-      position: "5. Positional Encoding",
-      training: "6. Training",
-      results: "7. Results",
+      multiHead: "4. Multi-Head",
+      qkv: "5. Q/K/V",
+      position: "6. Positioning",
+      complexity: "7. Complexity",
+      training: "8. Training",
+      results: "9. Results",
     },
     hero: {
       title: "Attention Is All You Need",
@@ -26,13 +28,15 @@ export const CONTENT: Record<Language, Translation> = {
           "Linear Time Complexity O(n): GPU cores sit idle waiting for the previous step.",
           "Long-term Memory Loss: Information decays as it travels through time steps.",
           "The Solution: The Transformer processes the entire sequence at once (O(1))."
-        ]
+        ],
+        keyTakeaway: "RNNs are slow because they can't be parallelized. Transformers are fast because they process the whole sentence instantly."
       },
       architecture: {
         title: "The Transformer Architecture",
         subtitle: "Encoder-Decoder without Recurrence",
-        description: "The model consists of two main stacks: the Encoder (left) and the Decoder (right). The Encoder maps an input sequence to a continuous representation (context). The Decoder generates the output sequence one token at a time, using both the previous output and the Encoder's context.",
-        teacherNote: "Crucial Concept: The Encoder sees the future (bidirectional). The Decoder cannot see the future (unidirectional/masked). This is why they have different attention mechanisms."
+        description: "The model consists of two main stacks: the Encoder (left) and the Decoder (right). The Encoder maps an input sequence to a continuous representation (context). The Decoder generates the output sequence one token at a time.",
+        teacherNote: "Crucial Concept: The Encoder sees the future (bidirectional). The Decoder cannot see the future (masked). This is why they have different attention mechanisms.",
+        keyTakeaway: "Encoder understands the input. Decoder generates the output based on that understanding."
       },
       attention: {
         title: "Self-Attention",
@@ -41,13 +45,22 @@ export const CONTENT: Record<Language, Translation> = {
         details: [
           "It resolves ambiguity (e.g., does 'it' refer to the animal or the street?).",
           "Constant Path Length: Any word can talk to any other word immediately."
-        ]
+        ],
+        keyTakeaway: "Attention allows the model to look at relevant words regardless of how far apart they are in the sentence."
+      },
+      multiHead: {
+        title: "Multi-Head Attention",
+        subtitle: "The Council of Experts",
+        description: "A single attention head can only focus on one aspect of the relationship (e.g., grammar). By using 8 parallel heads, the model can simultaneously attend to different representation subspaces.",
+        teacherNote: "Think of it like looking at a painting with different filters: one for color, one for texture, one for shape. Combined, they give a complete picture.",
+        keyTakeaway: "Multiple heads allow the model to learn different types of relationships (syntax, semantics, grammar) at the same time."
       },
       qkv: {
         title: "Scaled Dot-Product Attention",
         subtitle: "The Math Behind the Magic",
         description: "How does the model actually 'pay attention'? We split every word embedding into three vectors: Query, Key, and Value.",
         teacherNote: "Think of a database or a library search. The Query is what you are looking for. The Keys are the labels on the books. The Values are the content of the books. If Query matches Key, you get the Value.",
+        keyTakeaway: "Attention = Compatibility(Query, Key) * Value."
       },
       position: {
         title: "Positional Encoding",
@@ -57,13 +70,22 @@ export const CONTENT: Record<Language, Translation> = {
           "We add a vector to the word embedding.",
           "We use Sine and Cosine waves of different frequencies.",
           "Why waves? It allows the model to easily learn relative positions (linear functions)."
-        ]
+        ],
+        keyTakeaway: "Without this, the model would see 'Dog bites Man' and 'Man bites Dog' as identical."
+      },
+      complexity: {
+        title: "Why Self-Attention?",
+        subtitle: "Complexity Analysis",
+        description: "The paper argues for Self-Attention based on three criteria: Computational Complexity, Parallelizability, and Path Length.",
+        teacherNote: "Path Length is the most critical for 'smarts'. In an RNN, for the first word to affect the last word, the signal must travel N steps. In Self-Attention, it travels 1 step.",
+        keyTakeaway: "Self-Attention is slightly more expensive per layer but infinitely faster (parallel) and smarter (short path length) than RNNs."
       },
       training: {
         title: "Training Regime",
         subtitle: "The Recipe for Success",
         description: "The paper didn't just propose a model; it proposed a specific way to train it using the Adam optimizer with a custom learning rate schedule.",
-        teacherNote: "Crucial Detail: The learning rate increases linearly (warmup) and then decays. This prevents the model from diverging early on when parameters are random."
+        teacherNote: "Crucial Detail: The learning rate increases linearly (warmup) and then decays. This prevents the model from diverging early on when parameters are random.",
+        keyTakeaway: "Warmup steps prevent the model from making huge mistakes early in training."
       },
       results: {
         title: "State of the Art Results",
@@ -72,7 +94,8 @@ export const CONTENT: Record<Language, Translation> = {
         details: [
           "Training cost reduced from 1.0e20 FLOPs to 3.3e18 FLOPs.",
           "Established a new paradigm for NLP (foundation for BERT, GPT, etc.)."
-        ]
+        ],
+        keyTakeaway: "Better results, less time, less money."
       }
     },
     architectureViz: {
@@ -162,19 +185,28 @@ export const CONTENT: Record<Language, Translation> = {
         softmax: "Softmax (Probability)",
         output: "Weighted Sum (Result)",
         analogy: "Analogy: Searching for a book in a library."
+      },
+      multiHead: {
+        head1: "Head 1: Who? (Subject)",
+        head2: "Head 2: Did what? (Action)",
+        head3: "Head 3: Where? (Location)",
+        concat: "Concatenate (Combine Views)",
+        projection: "Linear Projection (Mix)"
       }
     }
   },
   [Language.CN]: {
     nav: {
       home: "开始",
-      problem: "1. 序列瓶颈",
-      architecture: "2. 整体架构",
+      problem: "1. 瓶颈",
+      architecture: "2. 架构",
       attention: "3. 自注意力",
-      qkv: "4. Q / K / V 详解",
-      position: "5. 位置编码",
-      training: "6. 训练细节",
-      results: "7. 实验结果",
+      multiHead: "4. 多头机制",
+      qkv: "5. Q/K/V",
+      position: "6. 位置编码",
+      complexity: "7. 复杂度分析",
+      training: "8. 训练",
+      results: "9. 结果",
     },
     hero: {
       title: "Attention Is All You Need",
@@ -190,13 +222,15 @@ export const CONTENT: Record<Language, Translation> = {
           "线性时间复杂度 O(n)：GPU 核心不得不闲置等待上一步完成。",
           "长距离遗忘：信息在时间步的传递中逐渐衰减。",
           "解决方案：Transformer 同时处理整个序列 (O(1))。"
-        ]
+        ],
+        keyTakeaway: "RNN 很慢，因为它们不能并行。Transformer 很快，因为它瞬间处理整个句子。"
       },
       architecture: {
         title: "Transformer 架构",
         subtitle: "抛弃循环的编码器-解码器",
         description: "模型由两个主要的堆叠部分组成：编码器（左）和解码器（右）。编码器将输入序列映射为连续的表示（上下文）。解码器利用上一步的输出和编码器的上下文，逐个生成输出序列。",
-        teacherNote: "关键概念：编码器可以看到“未来”（双向可见）。解码器不能看到“未来”（单向/掩码）。这就是为什么它们使用不同的注意力机制。"
+        teacherNote: "关键概念：编码器可以看到“未来”（双向可见）。解码器不能看到“未来”（单向/掩码）。这就是为什么它们使用不同的注意力机制。",
+        keyTakeaway: "编码器负责理解输入。解码器负责基于理解生成输出。"
       },
       attention: {
         title: "自注意力机制",
@@ -205,13 +239,22 @@ export const CONTENT: Record<Language, Translation> = {
         details: [
           "解决歧义（例如，“它”是指动物还是街道？）。",
           "常数路径长度：任何两个单词之间的距离都是 1，便于捕捉长距离依赖。"
-        ]
+        ],
+        keyTakeaway: "注意力机制让模型能够随时查看句子中任何位置的单词，无论它们相距多远。"
+      },
+      multiHead: {
+        title: "多头注意力",
+        subtitle: "专家委员会",
+        description: "单个注意力头只能关注关系的一个方面（例如语法）。通过使用 8 个并行头，模型可以同时关注不同的表示子空间。",
+        teacherNote: "想象一下戴着不同滤镜看画：一个看颜色，一个看纹理，一个看形状。组合起来，你就能得到完整的画面。",
+        keyTakeaway: "多个头允许模型同时学习不同类型的关系（句法、语义、语法）。"
       },
       qkv: {
         title: "缩放点积注意力",
         subtitle: "魔法背后的数学原理",
         description: "模型究竟如何“集中注意力”？我们将每个单词的嵌入向量拆分为三个向量：查询 (Query)、键 (Key) 和 值 (Value)。",
         teacherNote: "类比：图书馆检索。Query 是你想找的书的主题；Key 是书脊上的分类标签；Value 是书里的实际内容。如果 Q 和 K 匹配度高，你就能获得更多的 V。",
+        keyTakeaway: "注意力 = 匹配度(Query, Key) * Value。"
       },
       position: {
         title: "位置编码",
@@ -221,13 +264,22 @@ export const CONTENT: Record<Language, Translation> = {
           "我们将特定的位置向量加到词嵌入上。",
           "使用不同频率的正弦和余弦波。",
           "为什么用波？这使得模型容易学习相对位置（线性函数关系）。"
-        ]
+        ],
+        keyTakeaway: "如果没有这个，模型会认为“狗咬人”和“人咬狗”是一样的。"
+      },
+      complexity: {
+        title: "为什么选择自注意力？",
+        subtitle: "复杂度分析",
+        description: "论文根据三个标准论证了自注意力优越性：计算复杂度、并行能力和路径长度。",
+        teacherNote: "路径长度对于“智能”至关重要。在 RNN 中，为了让第一个词影响最后一个词，信号必须传播 N 步。在自注意力中，只需 1 步。",
+        keyTakeaway: "自注意力在每一层稍微贵一点，但比 RNN 快无数倍（并行），且更聪明（短路径）。"
       },
       training: {
         title: "训练机制",
         subtitle: "成功的秘诀",
         description: "论文不仅提出了模型，还提出了一套特定的训练方案，使用 Adam 优化器配合自定义的学习率调度。",
-        teacherNote: "关键细节：学习率首先线性增加（热身阶段），然后按平方根倒数衰减。这防止了模型在参数随机初始化的早期阶段发散。"
+        teacherNote: "关键细节：学习率首先线性增加（热身阶段），然后按平方根倒数衰减。这防止了模型在参数随机初始化的早期阶段发散。",
+        keyTakeaway: "热身步数防止模型在训练初期犯下巨大错误。"
       },
       results: {
         title: "SOTA 实验结果",
@@ -236,7 +288,8 @@ export const CONTENT: Record<Language, Translation> = {
         details: [
           "训练算力成本从 1.0e20 FLOPs 降低到 3.3e18 FLOPs。",
           "确立了 NLP 的新范式（是 BERT, GPT 等模型的基础）。"
-        ]
+        ],
+        keyTakeaway: "结果更好，时间更短，省钱。"
       }
     },
     architectureViz: {
@@ -326,6 +379,13 @@ export const CONTENT: Record<Language, Translation> = {
         softmax: "Softmax (归一化概率)",
         output: "加权求和 (输出结果)",
         analogy: "类比：在图书馆系统中检索书籍。"
+      },
+      multiHead: {
+        head1: "头 1: 谁? (主语)",
+        head2: "头 2: 做了什么? (动作)",
+        head3: "头 3: 在哪里? (地点)",
+        concat: "拼接 (合并视野)",
+        projection: "线性投影 (混合)"
       }
     }
   }

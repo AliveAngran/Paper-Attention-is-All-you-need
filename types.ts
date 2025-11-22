@@ -9,6 +9,7 @@ export interface ContentSection {
   description: string;
   details?: string[]; // Bullet points for deeper explanation
   teacherNote?: string; // The "Why" for students
+  keyTakeaway?: string; // TL;DR for the student
 }
 
 export interface ArchitecturePart {
@@ -25,8 +26,10 @@ export interface Translation {
     problem: string;
     architecture: string;
     attention: string;
+    multiHead: string; // New
     qkv: string;
     position: string;
+    complexity: string; // New
     training: string;
     results: string;
   };
@@ -39,8 +42,10 @@ export interface Translation {
     problem: ContentSection;
     architecture: ContentSection;
     attention: ContentSection;
+    multiHead: ContentSection; // New
     qkv: ContentSection;
     position: ContentSection;
+    complexity: ContentSection; // New
     training: ContentSection;
     results: ContentSection;
   };
@@ -71,6 +76,13 @@ export interface Translation {
       softmax: string;
       output: string;
       analogy: string;
+    };
+    multiHead: {
+      head1: string;
+      head2: string;
+      head3: string;
+      concat: string;
+      projection: string;
     }
   };
 }
